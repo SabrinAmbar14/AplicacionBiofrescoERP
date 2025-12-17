@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos Ultra-Rápidos - BioFresco ERP</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h2>Productos Ultra-Rápidos</h2>
+                    <p>Productos con caducidad menor a 48 horas</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="notification-btn">
+                        <span>🔔</span>
+                        <span class="notification-badge">0</span>
+                    </button>
+                    
+                </div>
+            </div>
+
+            <!-- Alert Stats -->
+            <div class="dashboard-grid">
+                <div class="stat-card danger">
+                    <div class="stat-header">
+                        <span class="stat-title">Críticos (< 2h)</span>
+                        <div class="stat-icon">🔴</div>
+                    </div>
+                    <div class="stat-value" id="critical-count">0</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-header">
+                        <span class="stat-title">Alerta (< 6h)</span>
+                        <div class="stat-icon">🟡</div>
+                    </div>
+                    <div class="stat-value" id="warning-count">0</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <span class="stat-title">Normal (< 12h)</span>
+                        <div class="stat-icon">🔵</div>
+                    </div>
+                    <div class="stat-value" id="normal-count">0</div>
+                </div>
+                <div class="stat-card primary">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Activos</span>
+                        <div class="stat-icon">⚡</div>
+                    </div>
+                    <div class="stat-value" id="total-active">0</div>
+                </div>
+            </div>
+
+            <!-- Ultra Fast Products Table -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Productos Ultra-Rápidos Activos</h3>
+                    <div class="table-actions">
+                        <button class="btn-sm btn-success" id="add-ultrafast-btn">
+                            ➕ Registrar Recepción
+                        </button>
+                        <button class="btn-sm btn-secondary" id="export-btn">
+                            📥 Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" class="search-input" id="search-ultrafast" 
+                           placeholder="Buscar por producto...">
+                    <select class="form-select" id="filter-status" style="max-width: 200px;">
+                        <option value="">Todos los estados</option>
+                        <option value="activo">Activo</option>
+                        <option value="vendido">Vendido</option>
+                        <option value="vencido">Vencido</option>
+                        <option value="merma">Merma</option>
+                    </select>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="ultrafast-table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Proveedor</th>
+                                <th>Cantidad</th>
+                                <th>Fecha Recepción</th>
+                                <th>Fecha Caducidad</th>
+                                <th>Tiempo Restante</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ultrafast-table-body">
+                            <tr>
+                                <td colspan="8" class="text-center">Cargando productos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Ultra Fast Product Modal -->
+    <div class="modal" id="ultrafast-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Registrar Recepción Ultra-Rápido</h3>
+                <button class="modal-close" id="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="ultrafast-form">
+                    <div class="form-group">
+                        <label for="product" class="form-label">Producto *</label>
+                        <select id="product" name="product" class="form-select" required>
+                            <option value="">Seleccione un producto</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group" style="flex:1;">
+                            <label for="quantity" class="form-label">Cantidad *</label>
+                            <input type="number" id="quantity" name="quantity" class="form-input" 
+                                   required min="1" step="0.01" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reception_date" class="form-label">Fecha Recepción *</label>
+                            <input type="datetime-local" id="reception_date" name="reception_date" 
+                                   class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="expiry_date" class="form-label">Fecha Caducidad *</label>
+                            <input type="datetime-local" id="expiry_date" name="expiry_date" 
+                                   class="form-input" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="supplier" class="form-label">Proveedor</label>
+                        <select id="supplier" name="supplier" class="form-select">
+                            <option value="">Seleccione un proveedor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="observations" class="form-label">Observaciones</label>
+                        <textarea id="observations" name="observations" class="form-input" 
+                                  rows="3" placeholder="Detalles adicionales..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="save-ultrafast-btn" form="ultrafast-form">Registrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Close Ultra Fast Modal -->
+    <div class="modal" id="close-ultrafast-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Cerrar Producto Ultra-Rápido</h3>
+                <button class="modal-close" id="close-close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="close-form">
+                    <input type="hidden" id="close-ultrafast-id">
+                    
+                    <div class="form-group">
+                        <label for="close_status" class="form-label">Estado Final *</label>
+                        <select id="close_status" name="close_status" class="form-select" required>
+                            <option value="vendido">Vendido</option>
+                            <option value="vencido">Vencido</option>
+                            <option value="merma">Merma</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity_sold" class="form-label">Cantidad Vendida/Procesada</label>
+                        <input type="number" id="quantity_sold" name="quantity_sold" class="form-input" 
+                               min="0" step="0.01" placeholder="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="close_observations" class="form-label">Observaciones</label>
+                        <textarea id="close_observations" name="close_observations" class="form-input" 
+                                  rows="3" placeholder="Detalles del cierre..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-close-btn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="save-close-btn" form="close-form">Cerrar Producto</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/ultra_fast.js"></script>
+</body>
+</html>

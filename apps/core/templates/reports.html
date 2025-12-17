@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - BioFresco ERP</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h2>Centro de Reportes</h2>
+                    <p>Generación y análisis de reportes del sistema</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="notification-btn">
+                        <span>🔔</span>
+                        <span class="notification-badge">0</span>
+                    </button>
+                    
+                </div>
+            </div>
+
+            <!-- Report Types Grid -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Tipos de Reportes Disponibles</h3>
+                </div>
+
+                <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <!-- Inventory Report -->
+                    <div class="stat-card primary" style="cursor: pointer; padding: 2rem;" onclick="reportsManager.openReportGenerator('inventory')">
+                        <div class="stat-header">
+                            <span class="stat-title">Reporte de Inventario</span>
+                            <div class="stat-icon" style="font-size: 3rem;">📦</div>
+                        </div>
+                        <p style="margin-top: 1rem; color: var(--text-secondary);">
+                            Movimientos, stock actual, alertas y rotación de productos
+                        </p>
+                    </div>
+
+                    <!-- Sales Report -->
+                    <div class="stat-card success" style="cursor: pointer; padding: 2rem;" onclick="reportsManager.openReportGenerator('sales')">
+                        <div class="stat-header">
+                            <span class="stat-title">Reporte de Ventas</span>
+                            <div class="stat-icon" style="font-size: 3rem;">💰</div>
+                        </div>
+                        <p style="margin-top: 1rem; color: var(--text-secondary);">
+                            Ventas por período, productos más vendidos y tendencias
+                        </p>
+                    </div>
+
+                    <!-- Suppliers Report -->
+                    <div class="stat-card info" style="cursor: pointer; padding: 2rem;" onclick="reportsManager.openReportGenerator('suppliers')">
+                        <div class="stat-header">
+                            <span class="stat-title">Reporte de Proveedores</span>
+                            <div class="stat-icon" style="font-size: 3rem;">🏢</div>
+                        </div>
+                        <p style="margin-top: 1rem; color: var(--text-secondary);">
+                            Desempeño, calificaciones y comparativa de proveedores
+                        </p>
+                    </div>
+
+                    <!-- Quality Report -->
+                    <div class="stat-card warning" style="cursor: pointer; padding: 2rem;" onclick="reportsManager.openReportGenerator('quality')">
+                        <div class="stat-header">
+                            <span class="stat-title">Reporte de Calidad</span>
+                            <div class="stat-icon" style="font-size: 3rem;">✓</div>
+                        </div>
+                        <p style="margin-top: 1rem; color: var(--text-secondary);">
+                            Inspecciones, certificados y productos no conformes
+                        </p>
+                    </div>
+
+                    <!-- Ultra Fast Report -->
+                    <div class="stat-card danger" style="cursor: pointer; padding: 2rem;" onclick="reportsManager.openReportGenerator('ultra_fast')">
+                        <div class="stat-header">
+                            <span class="stat-title">Reporte Ultra-Rápidos</span>
+                            <div class="stat-icon" style="font-size: 3rem;">⚡</div>
+                        </div>
+                        <p style="margin-top: 1rem; color: var(--text-secondary);">
+                            Productos de caducidad inmediata y mermas
+                        </p>
+                    </div>
+
+                    <!-- General Report -->
+                    <div class="stat-card secondary" style="cursor: pointer; padding: 2rem;" onclick="reportsManager.openReportGenerator('general')">
+                        <div class="stat-header">
+                            <span class="stat-title">Reporte General</span>
+                            <div class="stat-icon" style="font-size: 3rem;">📊</div>
+                        </div>
+                        <p style="margin-top: 1rem; color: var(--text-secondary);">
+                            Vista consolidada de todas las operaciones
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Reports -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Reportes Generados Recientemente</h3>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="reports-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha Generación</th>
+                                <th>Tipo</th>
+                                <th>Período</th>
+                                <th>Generado Por</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reports-table-body">
+                            <tr>
+                                <td colspan="5" class="text-center">No hay reportes generados recientemente</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Generate Report Modal -->
+    <div class="modal" id="report-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Generar Reporte</h3>
+                <button class="modal-close" id="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="report-form">
+                    <input type="hidden" id="report-type">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tipo de Reporte</label>
+                        <p id="report-type-name" style="color: var(--text-primary); font-weight: 600;"></p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="start_date" class="form-label">Fecha Inicio *</label>
+                            <input type="date" id="start_date" name="start_date" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="end_date" class="form-label">Fecha Fin *</label>
+                            <input type="date" id="end_date" name="end_date" class="form-input" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="format" class="form-label">Formato de Exportación *</label>
+                        <select id="format" name="format" class="form-select" required>
+                            <option value="pdf">PDF</option>
+                            <option value="excel">Excel</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="filters-group" style="display: none;">
+                        <label class="form-label">Filtros Adicionales</label>
+                        <div id="additional-filters">
+                            <!-- Dynamic filters based on report type -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="include_charts" name="include_charts" checked>
+                            <span>Incluir gráficos</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="generate-report-btn" form="report-form">
+                    📥 Generar Reporte
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/reports.js"></script>
+</body>
+</html>

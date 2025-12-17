@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - BioFresco ERP</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h2>Gestión de Productos</h2>
+                    <p>Administrar productos y sus categorías</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="notification-btn">
+                        <span>🔔</span>
+                        <span class="notification-badge">0</span>
+                    </button>
+                    
+                </div>
+            </div>
+
+            <!-- Products Content -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Lista de Productos</h3>
+                    <div class="table-actions">
+                        <button class="btn-sm btn-success" id="add-product-btn">
+                            ➕ Nuevo Producto
+                        </button>
+                        <button class="btn-sm btn-secondary" id="export-btn">
+                            📥 Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        class="search-input" 
+                        id="search-products" 
+                        placeholder="Buscar productos por nombre, código o categoría..."
+                    >
+                    <select class="form-select" id="filter-category" style="max-width: 200px;">
+                        <option value="">Todas las categorías</option>
+                        <option value="frutas">Frutas</option>
+                        <option value="verduras">Verduras</option>
+                        <option value="lacteos">Lácteos</option>
+                        <option value="carnes">Carnes</option>
+                        <option value="otros">Otros</option>
+                    </select>
+                    <select class="form-select" id="filter-expiry" style="max-width: 200px;">
+                        <option value="">Todos los tipos</option>
+                        <option value="normal">Normal (7+ días)</option>
+                        <option value="ultra_rapida">Ultra Rápido (< 48h)</option>
+                    </select>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="products-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Tipo Caducidad</th>
+                                <th>Stock Mínimo</th>
+                                <th>Precio</th>
+                                <th>Proveedores</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <tr>
+                                <td colspan="9" class="text-center">Cargando productos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div class="modal" id="product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Nuevo Producto</h3>
+                <button class="modal-close" id="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <input type="hidden" id="product-id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="code" class="form-label">Código *</label>
+                            <input 
+                                type="text" 
+                                id="code" 
+                                name="code" 
+                                class="form-input" 
+                                required
+                                placeholder="PROD-001"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="name" class="form-label">Nombre *</label>
+                            <input 
+                                type="text" 
+                                id="name" 
+                                name="name" 
+                                class="form-input" 
+                                required
+                                placeholder="Nombre del producto"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label">Descripción</label>
+                        <textarea 
+                            id="description" 
+                            name="description" 
+                            class="form-input" 
+                            rows="3"
+                            placeholder="Descripción detallada del producto"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="suppliers" class="form-label">Proveedores *</label>
+                        <select id="suppliers" name="suppliers" class="form-select" style="min-width: 240px;">
+                            <!-- Options cargadas dinámicamente -->
+                        </select>
+                        <small class="form-text">Selecciona uno o más proveedores que abastecen este producto.</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category" class="form-label">Categoría *</label>
+                            <select id="category" name="category" class="form-select" required>
+                                <option value="">Seleccione una categoría</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expiry_type" class="form-label">Tipo de Caducidad *</label>
+                            <select id="expiry_type" name="expiry_type" class="form-select" required>
+                                <option value="normal">Normal (7+ días)</option>
+                                <option value="ultra_rapida">Ultra Rápido (< 48h)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="min_stock" class="form-label">Stock Mínimo *</label>
+                            <input 
+                                type="number" 
+                                id="min_stock" 
+                                name="min_stock" 
+                                class="form-input" 
+                                required
+                                min="0"
+                                placeholder="0"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="unit" class="form-label">Unidad *</label>
+                            <select id="unit" name="unit" class="form-select" required>
+                                <option value="kg">Kilogramos</option>
+                                <option value="g">Gramos</option>
+                                <option value="lb">Libras</option>
+                                <option value="unidad">Unidad</option>
+                                <option value="caja">Caja</option>
+                                <option value="pack">Pack</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="current_stock" class="form-label">Stock Actual *</label>
+                            <input 
+                                type="number" 
+                                id="current_stock" 
+                                name="current_stock" 
+                                class="form-input" 
+                                required
+                                min="0"
+                                step="0.01"
+                                placeholder="0.00"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="shelf_life_hours" class="form-label">Vida Útil (horas)</label>
+                            <input 
+                                type="number" 
+                                id="shelf_life_hours" 
+                                name="shelf_life_hours" 
+                                class="form-input" 
+                                min="1"
+                                placeholder="Solo para productos ultra-rápidos"
+                            >
+                            <small class="form-text">Opcional: solo para productos ultra-rápidos</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="price" class="form-label">Precio *</label>
+                            <input
+                                type="number"
+                                id="price"
+                                name="price"
+                                class="form-input"
+                                required
+                                min="0"
+                                step="0.01"
+                                placeholder="0.00"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="is_active" name="is_active" checked>
+                            <span>Producto activo</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="save-product-btn" form="product-form">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/products.js"></script>
+</body>
+</html>

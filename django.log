@@ -1,0 +1,36 @@
+INFO 2025-12-16 23:06:51,340 autoreload 135000 125072 Watching for file changes with StatReloader
+INFO 2025-12-16 23:06:55,439 basehttp 135000 136288 "GET / HTTP/1.1" 200 5549
+INFO 2025-12-16 23:06:55,561 basehttp 135000 129168 "GET /static/js/utils.js HTTP/1.1" 304 0
+INFO 2025-12-16 23:06:55,561 basehttp 135000 136288 "GET /static/js/api.js HTTP/1.1" 304 0
+INFO 2025-12-16 23:06:55,561 basehttp 135000 136872 "GET /static/js/auth.js HTTP/1.1" 304 0
+INFO 2025-12-16 23:06:55,682 basehttp 135000 136288 "GET /dashboard.html HTTP/1.1" 200 1508
+INFO 2025-12-16 23:06:55,706 basehttp 135000 136288 "GET /static/js/dashboard.js HTTP/1.1" 304 0
+INFO 2025-12-16 23:06:55,764 permissions 135000 138068 [CanManageSuppliers] User: admin, Role: admin, Method: GET, Authenticated: True
+INFO 2025-12-16 23:06:55,765 permissions 135000 138068 [CanManageSuppliers] GET permission: GRANTED
+INFO 2025-12-16 23:06:55,784 basehttp 135000 136288 "GET /api/alerts/unread_count/ HTTP/1.1" 200 18
+INFO 2025-12-16 23:06:55,801 basehttp 135000 136288 "GET /favicon.ico HTTP/1.1" 302 0
+INFO 2025-12-16 23:06:55,813 basehttp 135000 136288 "GET /static/images/favicon.png HTTP/1.1" 304 0
+INFO 2025-12-16 23:06:55,830 basehttp 135000 136872 "GET /api/auth/users/ HTTP/1.1" 200 1175
+INFO 2025-12-16 23:06:55,893 basehttp 135000 129168 "GET /api/products/? HTTP/1.1" 200 5750
+INFO 2025-12-16 23:06:55,913 basehttp 135000 138068 "GET /api/suppliers/? HTTP/1.1" 200 2709
+INFO 2025-12-16 23:06:55,921 basehttp 135000 78100 "GET /api/alerts/? HTTP/1.1" 200 8700
+INFO 2025-12-16 23:06:57,192 basehttp 135000 139628 "GET /products.html HTTP/1.1" 200 11733
+INFO 2025-12-16 23:06:57,311 basehttp 135000 139628 "GET /static/js/products.js HTTP/1.1" 200 21946
+INFO 2025-12-16 23:06:57,335 basehttp 135000 139628 "GET /api/alerts/unread_count/ HTTP/1.1" 200 18
+INFO 2025-12-16 23:06:57,337 basehttp 135000 130204 "GET /favicon.ico HTTP/1.1" 302 0
+INFO 2025-12-16 23:06:57,348 basehttp 135000 139892 "GET /api/products/categories/ HTTP/1.1" 200 999
+INFO 2025-12-16 23:06:57,360 permissions 135000 139892 [CanManageSuppliers] User: admin, Role: admin, Method: GET, Authenticated: True
+INFO 2025-12-16 23:06:57,361 permissions 135000 139892 [CanManageSuppliers] GET permission: GRANTED
+INFO 2025-12-16 23:06:57,418 basehttp 135000 139892 "GET /api/suppliers/? HTTP/1.1" 200 2709
+INFO 2025-12-16 23:06:57,477 basehttp 135000 139892 "GET /api/products/? HTTP/1.1" 200 5750
+INFO 2025-12-16 23:06:58,430 basehttp 135000 139892 "GET /users.html HTTP/1.1" 200 8920
+INFO 2025-12-16 23:06:58,460 basehttp 135000 139892 "GET /static/js/users.js HTTP/1.1" 200 12050
+INFO 2025-12-16 23:06:58,476 basehttp 135000 139892 "GET /api/alerts/unread_count/ HTTP/1.1" 200 18
+INFO 2025-12-16 23:06:58,478 basehttp 135000 139628 "GET /favicon.ico HTTP/1.1" 302 0
+INFO 2025-12-16 23:06:58,485 basehttp 135000 130204 "GET /api/auth/users/ HTTP/1.1" 200 1175
+INFO 2025-12-16 23:06:59,247 basehttp 135000 130204 "GET /alerts.html HTTP/1.1" 200 8438
+INFO 2025-12-16 23:06:59,273 basehttp 135000 130204 "GET /static/js/alerts.js HTTP/1.1" 200 22302
+INFO 2025-12-16 23:06:59,292 basehttp 135000 139892 "GET /favicon.ico HTTP/1.1" 302 0
+INFO 2025-12-16 23:06:59,292 basehttp 135000 130204 "GET /api/alerts/unread_count/ HTTP/1.1" 200 18
+INFO 2025-12-16 23:06:59,294 basehttp 135000 139628 "GET /api/inventory/low_stock_alerts/ HTTP/1.1" 200 258
+INFO 2025-12-16 23:06:59,354 basehttp 135000 139628 "GET /api/alerts/? HTTP/1.1" 200 8700

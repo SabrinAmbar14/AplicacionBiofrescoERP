@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertas - BioFresco ERP</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h2>Centro de Alertas</h2>
+                    <p>Notificaciones y alertas del sistema</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="notification-btn">
+                        <span>🔔</span>
+                        <span class="notification-badge">0</span>
+                    </button>
+                    
+                    <button class="btn-icon" id="logout-btn" title="Cerrar sesión">
+                        <span>🔓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alert Stats -->
+            <div class="dashboard-grid">
+                <div class="stat-card danger">
+                    <div class="stat-header">
+                        <span class="stat-title">Críticas</span>
+                        <div class="stat-icon">🔴</div>
+                    </div>
+                    <div class="stat-value" id="critical-alerts">0</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-header">
+                        <span class="stat-title">Advertencias</span>
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+                    <div class="stat-value" id="warning-alerts">0</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <span class="stat-title">Informativas</span>
+                        <div class="stat-icon">ℹ️</div>
+                    </div>
+                    <div class="stat-value" id="info-alerts">0</div>
+                </div>
+                <div class="stat-card primary">
+                    <div class="stat-header">
+                        <span class="stat-title">No Leídas</span>
+                        <div class="stat-icon">📬</div>
+                    </div>
+                    <div class="stat-value" id="unread-count">0</div>
+                </div>
+            </div>
+
+            <!-- Alerts List -->
+            <!-- Low stock alerts (from inventory) -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Alertas de Stock Bajo</h3>
+                </div>
+
+                <div id="low-stock-alerts">
+                    <div class="text-center" style="padding: 1rem; color: var(--text-secondary);">Cargando alertas de stock...</div>
+                </div>
+            </div>
+
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Lista de Alertas</h3>
+                    <div class="table-actions">
+                        <button class="btn-sm btn-success" id="mark-all-read-btn">
+                            ✓ Marcar Todas como Leídas
+                        </button>
+                        <button class="btn-sm btn-secondary" id="clear-read-btn">
+                            🗑️ Eliminar Leídas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" class="search-input" id="search-alerts" 
+                           placeholder="Buscar alertas...">
+                    <select class="form-select" id="filter-type" style="max-width: 200px;">
+                        <option value="">Todos los tipos</option>
+                        <option value="stock">Stock Bajo</option>
+                        <option value="expiry">Caducidad</option>
+                        <option value="quality">Calidad</option>
+                        <option value="supplier">Proveedor</option>
+                        <option value="system">Sistema</option>
+                    </select>
+                    <select class="form-select" id="filter-priority" style="max-width: 200px;">
+                        <option value="">Todas las prioridades</option>
+                        <option value="critical">Crítica</option>
+                        <option value="high">Alta</option>
+                        <option value="medium">Media</option>
+                        <option value="low">Baja</option>
+                    </select>
+                    <select class="form-select" id="filter-status" style="max-width: 200px;">
+                        <option value="">Todos los estados</option>
+                        <option value="unread">No Leídas</option>
+                        <option value="read">Leídas</option>
+                    </select>
+                </div>
+
+                <div id="alerts-list">
+                    <!-- Alerts will be rendered here -->
+                    <div class="text-center" style="padding: 2rem;">
+                        <p style="color: var(--text-secondary);">Cargando alertas...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/alerts.js"></script>
+
+    <style>
+        .alert-item {
+            background: var(--sidebar-bg);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            border-left: 4px solid transparent;
+            transition: var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .alert-item:hover {
+            background: var(--card-bg);
+            transform: translateX(5px);
+        }
+
+        .alert-item.unread {
+            background: var(--card-bg);
+            border-left-color: var(--primary-color);
+        }
+
+        .alert-item.critical {
+            border-left-color: var(--danger-color);
+        }
+
+        .alert-item.high {
+            border-left-color: var(--warning-color);
+        }
+
+        .alert-item.medium {
+            border-left-color: var(--info-color);
+        }
+
+        .alert-item.low {
+            border-left-color: var(--text-secondary);
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .alert-message {
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .alert-type-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .alert-action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition-fast);
+            cursor: pointer;
+            border: none;
+        }
+
+        .alert-action-btn.primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .alert-action-btn.secondary {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .alert-action-btn:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+    </style>
+</body>
+</html>

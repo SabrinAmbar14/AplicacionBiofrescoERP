@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proveedores - BioFresco ERP</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h2>Gestión de Proveedores</h2>
+                    <p>Administrar proveedores y calificaciones</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="notification-btn">
+                        <span>🔔</span>
+                        <span class="notification-badge">0</span>
+                    </button>
+                    
+                </div>
+            </div>
+
+            <!-- Supplier Stats -->
+            <div class="dashboard-grid">
+                <div class="stat-card primary">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Proveedores</span>
+                        <div class="stat-icon">🏢</div>
+                    </div>
+                    <div class="stat-value" id="total-suppliers">0</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-header">
+                        <span class="stat-title">Activos</span>
+                        <div class="stat-icon">✓</div>
+                    </div>
+                    <div class="stat-value" id="active-suppliers">0</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-header">
+                        <span class="stat-title">Calificación Baja</span>
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+                    <div class="stat-value" id="low-rated-suppliers">0</div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">Menos de 3 estrellas</p>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <span class="stat-title">Promedio General</span>
+                        <div class="stat-icon">⭐</div>
+                    </div>
+                    <div class="stat-value" id="avg-rating">0.0</div>
+                </div>
+            </div>
+
+            <!-- Suppliers Table -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Lista de Proveedores</h3>
+                    <div class="table-actions">
+                        <button class="btn-sm btn-success" id="add-supplier-btn">
+                            ➕ Nuevo Proveedor
+                        </button>
+                        <button class="btn-sm btn-secondary" id="export-btn">
+                            📥 Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" class="search-input" id="search-suppliers" 
+                           placeholder="Buscar por nombre, contacto o email...">
+                    <select class="form-select" id="filter-rating" style="max-width: 200px;">
+                        <option value="">Todas las calificaciones</option>
+                        <option value="5">5 estrellas</option>
+                        <option value="4">4+ estrellas</option>
+                        <option value="3">3+ estrellas</option>
+                        <option value="low">Menos de 3 estrellas</option>
+                    </select>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="suppliers-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Contacto</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Dirección</th>
+                                <th>Calificación</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliers-table-body">
+                            <tr>
+                                <td colspan="8" class="text-center">Cargando proveedores...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Supplier Modal -->
+    <div class="modal" id="supplier-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Nuevo Proveedor</h3>
+                <button class="modal-close" id="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="supplier-form">
+                    <input type="hidden" id="supplier-id">
+                    
+                    <div class="form-group">
+                        <label for="name" class="form-label">Nombre *</label>
+                        <input type="text" id="name" name="name" class="form-input" 
+                               required placeholder="Nombre del proveedor">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contact-person" class="form-label">Persona de Contacto</label>
+                            <input type="text" id="contact-person" name="contact_person" class="form-input" 
+                                   placeholder="Juan Pérez">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone" class="form-label">Teléfono</label>
+                            <input type="tel" id="phone" name="phone" class="form-input" 
+                                   placeholder="+56 9 1234 5678">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" name="email" class="form-input" 
+                               placeholder="contacto@proveedor.cl">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address" class="form-label">Dirección</label>
+                        <textarea id="address" name="address" class="form-input" 
+                                  rows="2" placeholder="Dirección completa"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="is-active" name="is_active" checked>
+                            <span>Proveedor activo</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="save-supplier-btn" form="supplier-form">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rate Supplier Modal -->
+    <div class="modal" id="rating-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Calificar Proveedor</h3>
+                <button class="modal-close" id="close-rating-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">
+                    Proveedor: <strong id="rating-supplier-name"></strong>
+                </p>
+                <form id="rating-form">
+                    <input type="hidden" id="rating-supplier-id">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Calidad de Producto (1-5) *</label>
+                        <div id="rating-product-quality" class="rating-stars">
+                            <span class="star" data-value="1">☆</span>
+                            <span class="star" data-value="2">☆</span>
+                            <span class="star" data-value="3">☆</span>
+                            <span class="star" data-value="4">☆</span>
+                            <span class="star" data-value="5">☆</span>
+                        </div>
+                        <input type="hidden" id="product-quality" name="product_quality" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Atención y Servicio (1-5) *</label>
+                        <div id="rating-service" class="rating-stars">
+                            <span class="star" data-value="1">☆</span>
+                            <span class="star" data-value="2">☆</span>
+                            <span class="star" data-value="3">☆</span>
+                            <span class="star" data-value="4">☆</span>
+                            <span class="star" data-value="5">☆</span>
+                        </div>
+                        <input type="hidden" id="service" name="service" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Puntualidad en Entrega (1-5) *</label>
+                        <div id="rating-punctuality" class="rating-stars">
+                            <span class="star" data-value="1">☆</span>
+                            <span class="star" data-value="2">☆</span>
+                            <span class="star" data-value="3">☆</span>
+                            <span class="star" data-value="4">☆</span>
+                            <span class="star" data-value="5">☆</span>
+                        </div>
+                        <input type="hidden" id="punctuality" name="punctuality" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Relación Precio-Calidad (1-5) *</label>
+                        <div id="rating-price-quality" class="rating-stars">
+                            <span class="star" data-value="1">☆</span>
+                            <span class="star" data-value="2">☆</span>
+                            <span class="star" data-value="3">☆</span>
+                            <span class="star" data-value="4">☆</span>
+                            <span class="star" data-value="5">☆</span>
+                        </div>
+                        <input type="hidden" id="price-quality-ratio" name="price_quality_ratio" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction-date" class="form-label">Fecha de Transacción *</label>
+                        <input type="date" id="transaction-date" name="transaction_date" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rating-comment" class="form-label">Comentarios Internos</label>
+                        <textarea id="rating-comment" name="comments" class="form-input" 
+                                  rows="3" placeholder="Observaciones adicionales..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-rating-btn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="save-rating-btn" form="rating-form">Guardar Calificación</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .rating-stars {
+            display: flex;
+            gap: 0.25rem;
+            font-size: 2rem;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+        }
+        .rating-stars .star {
+            transition: all 0.2s ease;
+        }
+        .rating-stars .star:hover {
+            transform: scale(1.2);
+        }
+        .rating-stars .star.filled {
+            color: #ffc107;
+        }
+    </style>
+
+    <script src="/static/js/api.js?v=2"></script>
+    <script src="/static/js/auth.js?v=2"></script>
+    <script src="/static/js/utils.js?v=2"></script>
+    <script src="/static/js/suppliers.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Calidad - BioFresco ERP</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h2>Control de Calidad</h2>
+                    <p>Inspecciones y certificaciones de productos</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="notification-btn">
+                        <span>🔔</span>
+                        <span class="notification-badge">0</span>
+                    </button>
+                    
+                </div>
+            </div>
+
+            <!-- Quality Stats -->
+            <div class="dashboard-grid">
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <span class="stat-title">Condicionales</span>
+                        <div class="stat-icon">ℹ️</div>
+                    </div>
+                    <div class="stat-value" id="pending-count">0</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-header">
+                        <span class="stat-title">Conformes</span>
+                        <div class="stat-icon">✓</div>
+                    </div>
+                    <div class="stat-value" id="approved-count">0</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-header">
+                        <span class="stat-title">No Conformes</span>
+                        <div class="stat-icon">✗</div>
+                    </div>
+                    <div class="stat-value" id="rejected-count">0</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Inspecciones</span>
+                        <div class="stat-icon">📋</div>
+                    </div>
+                    <div class="stat-value" id="total-inspections">0</div>
+                </div>
+            </div>
+
+            <!-- Inspections Table -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Inspecciones de Calidad</h3>
+                    <div class="table-actions">
+                        <button class="btn-sm btn-success" id="add-inspection-btn">
+                            ➕ Nueva Inspección
+                        </button>
+                        <button class="btn-sm btn-secondary" id="export-btn">
+                            📥 Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" class="search-input" id="search-inspections" 
+                           placeholder="Buscar por producto o inspector...">
+                    <select class="form-select" id="filter-status" style="max-width: 200px;">
+                        <option value="">Todos los estados</option>
+                        <option value="condicional">Condicional</option>
+                        <option value="conforme">Conforme</option>
+                        <option value="no_conforme">No Conforme</option>
+                    </select>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="inspections-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Producto</th>
+                                <th>Inspector</th>
+                                <th>Estado</th>
+                                <th>Calificación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inspections-table-body">
+                            <tr>
+                                <td colspan="7" class="text-center">Cargando inspecciones...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Inspection Modal -->
+    <div class="modal" id="inspection-modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Nueva Inspección de Calidad</h3>
+                <button class="modal-close" id="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="inspection-form">
+                    <input type="hidden" id="inspection-id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product" class="form-label">Producto *</label>
+                            <select id="product" name="product" class="form-select" required>
+                                <option value="">Seleccione un producto</option>
+                            </select>
+                        </div>
+                    </div>
+                                            <div class="form-group">
+                                                <!-- batch_number removed -->
+                                            </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="inspection_date" class="form-label">Fecha de Inspección *</label>
+                            <input type="datetime-local" id="inspection_date" name="inspection_date" 
+                                   class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="status" class="form-label">Estado *</label>
+                                <select id="status" name="status" class="form-select" required>
+                                    <option value="condicional">Condicional</option>
+                                    <option value="conforme">Conforme</option>
+                                    <option value="no_conforme">No Conforme</option>
+                                </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Criterios de Evaluación</label>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 0.5rem;">
+                            <div>
+                                <label style="font-size: 0.9rem; color: var(--text-secondary);">Apariencia</label>
+                                <select class="form-select" id="appearance_score" name="appearance_score">
+                                    <option value="5">Excelente (5)</option>
+                                    <option value="4">Bueno (4)</option>
+                                    <option value="3">Regular (3)</option>
+                                    <option value="2">Malo (2)</option>
+                                    <option value="1">Muy Malo (1)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size: 0.9rem; color: var(--text-secondary);">Color</label>
+                                <select class="form-select" id="color_score" name="color_score">
+                                    <option value="5">Excelente (5)</option>
+                                    <option value="4">Bueno (4)</option>
+                                    <option value="3">Regular (3)</option>
+                                    <option value="2">Malo (2)</option>
+                                    <option value="1">Muy Malo (1)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size: 0.9rem; color: var(--text-secondary);">Textura</label>
+                                <select class="form-select" id="texture_score" name="texture_score">
+                                    <option value="5">Excelente (5)</option>
+                                    <option value="4">Bueno (4)</option>
+                                    <option value="3">Regular (3)</option>
+                                    <option value="2">Malo (2)</option>
+                                    <option value="1">Muy Malo (1)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size: 0.9rem; color: var(--text-secondary);">Olor</label>
+                                <select class="form-select" id="smell_score" name="smell_score">
+                                    <option value="5">Excelente (5)</option>
+                                    <option value="4">Bueno (4)</option>
+                                    <option value="3">Regular (3)</option>
+                                    <option value="2">Malo (2)</option>
+                                    <option value="1">Muy Malo (1)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="observations" class="form-label">Observaciones</label>
+                        <textarea id="observations" name="observations" class="form-input" 
+                                  rows="4" placeholder="Detalles de la inspección..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="photos" class="form-label">Fotos de Evidencia</label>
+                        <input type="file" id="photos" name="photos" class="form-input" 
+                               accept="image/*" multiple>
+                        <small style="color: var(--text-secondary); font-size: 0.85rem;">
+                            Puede seleccionar múltiples fotos (máx. 5MB cada una)
+                        </small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="save-inspection-btn" form="inspection-form">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Inspection Details Modal -->
+    <div class="modal" id="view-modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Detalles de Inspección</h3>
+                <button class="modal-close" id="close-view-modal">×</button>
+            </div>
+            <div class="modal-body" id="inspection-details">
+                <!-- Content loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="close-details-btn">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/quality.js"></script>
+</body>
+</html>

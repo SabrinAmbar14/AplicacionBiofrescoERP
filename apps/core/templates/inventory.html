@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario - BioFresco ERP</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h2>Gestión de Inventario</h2>
+                    <p>Control de stock y movimientos de productos</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="notification-btn">
+                        <span>🔔</span>
+                        <span class="notification-badge">0</span>
+                    </button>
+                    
+                </div>
+            </div>
+                <!-- (removed duplicate stock alerts block; counts shown in stat cards) -->
+
+            <!-- Stock Alerts -->
+            <div class="dashboard-grid" id="stock-alerts">
+                <div class="stat-card danger">
+                    <div class="stat-header">
+                        <span class="stat-title">Stock Bajo</span>
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+                    <div class="stat-value" id="low-stock-count">0</div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">Productos bajo stock mínimo</p>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-header">
+                        <span class="stat-title">Por Vencer</span>
+                        <div class="stat-icon">📅</div>
+                    </div>
+                    <div class="stat-value" id="expiring-count">0</div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">Productos próximos a vencer</p>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <span class="stat-title">Movimientos Hoy</span>
+                        <div class="stat-icon">📊</div>
+                    </div>
+                    <div class="stat-value" id="movements-today">0</div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">Entradas y salidas registradas</p>
+                </div>
+            </div>
+
+            <!-- Inventory Movements Table -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Movimientos de Inventario</h3>
+                    <div class="table-actions">
+                        <button class="btn-sm btn-success" id="add-movement-btn">
+                            ➕ Nuevo Movimiento
+                        </button>
+                        <button class="btn-sm btn-secondary" id="export-btn">
+                            📥 Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" class="search-input" id="search-movements" 
+                           placeholder="Buscar por producto, tipo o usuario...">
+                    <select class="form-select" id="filter-type" style="max-width: 200px;">
+                        <option value="">Todos los tipos</option>
+                        <option value="entrada">Entrada</option>
+                        <option value="salida">Salida</option>
+                        <option value="ajuste">Ajuste</option>
+                        <option value="merma">Merma</option>
+                    </select>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="movements-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Producto</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Stock Anterior</th>
+                                <th>Stock Nuevo</th>
+                                <th>Usuario</th>
+                                <th>Observaciones</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movements-table-body">
+                            <tr>
+                                <td colspan="9" class="text-center">Cargando movimientos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Movement Modal -->
+    <div class="modal" id="movement-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Registrar Movimiento de Inventario</h3>
+                <button class="modal-close" id="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="movement-form">
+                    <div class="form-group">
+                        <label for="product" class="form-label">Producto *</label>
+                        <select id="product" name="product" class="form-select" required>
+                            <option value="">Seleccione un producto</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row" style="margin-top:0.5rem; display:flex; gap:1rem;">
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">Fecha</label>
+                            <div id="movement-date" class="form-input" style="padding:0.5rem; background:var(--card-bg);">--</div>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">Stock Anterior</label>
+                            <div id="stock-before" class="form-input" style="padding:0.5rem; background:var(--card-bg);">--</div>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">Stock Resultante</label>
+                            <div id="stock-after" class="form-input" style="padding:0.5rem; background:var(--card-bg);">--</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="movement_type" class="form-label">Tipo de Movimiento *</label>
+                            <select id="movement_type" name="movement_type" class="form-select" required>
+                                <option value="entrada">Entrada</option>
+                                <option value="salida">Salida</option>
+                                <option value="ajuste">Ajuste</option>
+                                <option value="merma">Merma</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity" class="form-label">Cantidad *</label>
+                            <input type="number" id="quantity" name="quantity" class="form-input" 
+                                   required min="1" step="0.01" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="adjustment-row" style="display:none; margin-top:0.5rem; gap:1rem;">
+                        <div class="form-group" style="flex:1;">
+                            <label for="adjustment_reason" class="form-label">Motivo del ajuste *</label>
+                            <select id="adjustment_reason" name="adjustment_reason" class="form-select">
+                                <option value="">Seleccione un motivo</option>
+                                <option value="merma">Merma</option>
+                                <option value="donacion">Donación</option>
+                                <option value="error">Error de registro</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex:2;">
+                            <label for="adjustment_description" class="form-label">Descripción del ajuste</label>
+                            <input type="text" id="adjustment_description" name="adjustment_description" class="form-input" placeholder="Detalles del ajuste...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="observations" class="form-label">Observaciones</label>
+                        <textarea id="observations" name="observations" class="form-input" 
+                                  rows="3" placeholder="Detalles del movimiento..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="save-movement-btn" form="movement-form">Registrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js?v=2"></script>
+    <script src="/static/js/auth.js?v=2"></script>
+    <script src="/static/js/utils.js?v=2"></script>
+    <script src="/static/js/inventory.js?v=2"></script>
+</body>
+</html>

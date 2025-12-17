@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioFresco ERP - Login</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-logo">🌱</div>
+                <h1 class="login-title">BioFresco ERP</h1>
+                <p class="login-subtitle">Sistema de Gestión Empresarial</p>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username" class="form-label">Usuario</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="form-input" 
+                        placeholder="Ingrese su usuario"
+                        required
+                        autocomplete="username"
+                    >
+                    <div class="error-message" id="username-error">Por favor ingrese su usuario</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-input" 
+                        placeholder="Ingrese su contraseña"
+                        required
+                        autocomplete="current-password"
+                    >
+                    <div class="error-message" id="password-error">Por favor ingrese su contraseña</div>
+                </div>
+
+                <div class="error-message" id="general-error"></div>
+
+                <button type="submit" class="btn btn-primary" id="login-btn">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="text-center" style="margin-top: 1.5rem; color: var(--text-secondary); font-size: 0.85rem;">
+                <p>¿Olvidaste tu contraseña? Contacta al administrador</p>
+                <p style="margin-top: 1rem;">© 2025 BioFresco ERP. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script>
+        // Check if already logged in
+        if (authManager.isAuthenticated()) {
+            window.location.href = '/dashboard.html';
+        }
+
+        // Handle login form submission
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.remove('show');
+            });
+            document.querySelectorAll('.form-input').forEach(el => {
+                el.classList.remove('error');
+            });
+
+            // Get form values
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            // Validate
+            let hasError = false;
+
+            if (!username) {
+                document.getElementById('username').classList.add('error');
+                document.getElementById('username-error').classList.add('show');
+                hasError = true;
+            }
+
+            if (!password) {
+                document.getElementById('password').classList.add('error');
+                document.getElementById('password-error').classList.add('show');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // Show loading
+            const loginBtn = document.getElementById('login-btn');
+            showLoading(loginBtn);
+
+            try {
+                // Attempt login
+                await authManager.login(username, password);
+
+                // Show success message
+                showAlert('¡Inicio de sesión exitoso!', 'success', 1500);
+
+                // Redirect to dashboard after short delay
+                setTimeout(() => {
+                    window.location.href = '/dashboard.html';
+                }, 1500);
+
+            } catch (error) {
+                // Show error message
+                hideLoading(loginBtn);
+                const generalError = document.getElementById('general-error');
+                generalError.textContent = error.message || 'Credenciales inválidas. Por favor intente nuevamente.';
+                generalError.classList.add('show');
+                
+                // Shake animation for error
+                document.querySelector('.login-box').style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    document.querySelector('.login-box').style.animation = '';
+                }, 500);
+            }
+        });
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+                20%, 40%, 60%, 80% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
